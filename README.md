@@ -271,7 +271,7 @@ make drill-db
 
 The drill starts a Postgres standby with `pg_basebackup`, waits for streaming replication to catch up, stops the writers, promotes the standby, starts the API and worker against the promoted node on port 3001, publishes a new event, and waits for the outbox to drain. The result is written to `drill-results/latest.md`.
 
-It does not include MirrorMaker, a second Kafka, a second Redis, or a regional failover. See `docs/DRILLS.md`.
+It does not include MirrorMaker, a second Kafka, a second Redis, or a regional failover. See [`docs/DRILLS.md`](docs/DRILLS.md).
 
 ## Tests
 
@@ -293,19 +293,19 @@ make verify               # build, lint, typecheck, unit tests, smoke test
 
 The demo profile is sized for a laptop: one Postgres shard, one Kafka broker, one Redis, one API container, one core worker, and three delivery workers. The API runs two Node workers by default; the core worker owns the relay, orchestrator, scheduler, reconciler, campaign, and retention loops; the delivery workers only claim and send deliveries. Kafka topics have 24 partitions.
 
-`make scenario` runs the failure paths without extra setup. The timeout scenario takes about 4.1 seconds to reach recovery. The worker kill scenario recovered 24 notifications in about 36 seconds. Both write reports under `scenario-results/`, which is ignored by git. See `docs/SCENARIO.md`.
+`make scenario` runs the failure paths without extra setup. The timeout scenario takes about 4.1 seconds to reach recovery. The worker kill scenario recovered 24 notifications in about 36 seconds. Both write reports under `scenario-results/`, which is ignored by git. See [`docs/SCENARIO.md`](docs/SCENARIO.md).
 
-The design envelope is 10M events per day locally and 300M events per day with 12 Postgres shards and 48 Kafka partitions per priority topic. `docs/CAPACITY.md` gives the throughput math, storage estimates, and cost assumptions. The capacity numbers are estimates, not a benchmark claim.
+The design envelope is 10M events per day locally and 300M events per day with 12 Postgres shards and 48 Kafka partitions per priority topic. [`docs/CAPACITY.md`](docs/CAPACITY.md) gives the throughput math, storage estimates, and cost assumptions. The capacity numbers are estimates, not a benchmark claim.
 
 ## Measured local ingest
 
-With `API_WORKERS=4`, `DB_POOL_MAX=30`, the tuned Postgres settings in `compose.yml`, and the worker stopped, autocannon recorded 711 to 753 events/s against a 900 events/s target on the demo laptop. The committed run delivered 711.4 events/s, p50 46.5 ms, p95 104.3 ms, p99 178.3 ms, with no failed request. The best run reached 753 events/s with p99 130.1 ms. The report is in `docs/BENCH-HTTP.md`.
+With `API_WORKERS=4`, `DB_POOL_MAX=30`, the tuned Postgres settings in `compose.yml`, and the worker stopped, autocannon recorded 711 to 753 events/s against a 900 events/s target on the demo laptop. The committed run delivered 711.4 events/s, p50 46.5 ms, p95 104.3 ms, p99 178.3 ms, with no failed request. The best run reached 753 events/s with p99 130.1 ms. The report is in [`docs/BENCH-HTTP.md`](docs/BENCH-HTTP.md).
 
-A separate closed-loop Node client recorded 516 events/s with the same load settings, p50 10.6 ms, p95 77.2 ms, and p99 493.7 ms. Its lower p50 is service time, not queue time. Its p99 is worse because the client, not the API, saturates first. See `docs/BENCH.md`.
+A separate closed-loop Node client recorded 516 events/s with the same load settings, p50 10.6 ms, p95 77.2 ms, and p99 493.7 ms. Its lower p50 is service time, not queue time. Its p99 is worse because the client, not the API, saturates first. See [`docs/BENCH.md`](docs/BENCH.md).
 
-The full pipeline is benchmarked separately in `docs/BENCH-PIPELINE.md`. With all three channels active, 24 Kafka partitions, one core worker, and three delivery workers, the pipeline sustained 50 events/s for 10 minutes: 29,989 requests, zero errors, zero lost notifications, p95 end-to-end 11.6 seconds, and an empty queue at the end. That is 4.3M events per day end to end, or about 10M channel deliveries per day. The 71,052 deliveries in the run come from the three-channel fanout, not from retries; the run recorded zero scheduled retries and zero DLQ rows. 60 events/s runs just ahead of the drain rate; 70 events/s exceeds capacity on this laptop. Postgres, not the relay, is the first limit.
+The full pipeline is benchmarked separately in [`docs/BENCH-PIPELINE.md`](docs/BENCH-PIPELINE.md). With all three channels active, 24 Kafka partitions, one core worker, and three delivery workers, the pipeline sustained 50 events/s for 10 minutes: 29,989 requests, zero errors, zero lost notifications, p95 end-to-end 11.6 seconds, and an empty queue at the end. That is 4.3M events per day end to end, or about 10M channel deliveries per day. The 71,052 deliveries in the run come from the three-channel fanout, not from retries; the run recorded zero scheduled retries and zero DLQ rows. 60 events/s runs just ahead of the drain rate; 70 events/s exceeds capacity on this laptop. Postgres, not the relay, is the first limit.
 
-A separate crash test compares the outbox with a dual write. Over twenty random `SIGKILL`s, the dual-write version lost 10 of 712 accepted events. The outbox version lost 0 of 656. The report is in `docs/BENCH-LOSS.md`.
+A separate crash test compares the outbox with a dual write. Over twenty random `SIGKILL`s, the dual-write version lost 10 of 712 accepted events. The outbox version lost 0 of 656. The report is in [`docs/BENCH-LOSS.md`](docs/BENCH-LOSS.md).
 
 The 1,000 events/s target was not reached. At a 1,000 target the API accepted about 729 events/s with p99 180 ms in the best run, and the tail moved between 130 and 443 ms across repeated runs. The system is close to the CPU limit of this laptop, not to a configurable bottleneck. With four API workers, `/metrics` reports one worker's registry, not the sum; `/v1/ops/stats` reads the database and stays aggregate.
 
@@ -321,4 +321,4 @@ The 1,000 events/s target was not reached. At a 1,000 target the API accepted ab
 
 ## License
 
-MIT. See `LICENSE`.
+MIT. See [`LICENSE`](LICENSE).
